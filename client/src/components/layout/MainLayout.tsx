@@ -14,6 +14,8 @@ import { Link, useLocation } from 'wouter';
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
+  const { activeDocumentId, documents } = useApp();
+  const activeDoc = documents.find(d => d.id === activeDocumentId) || documents[0];
 
   const navItems = [
     { icon: LayoutDashboard, label: 'Dashboard', path: '/' },
@@ -99,7 +101,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
             <ChevronRight className="h-4 w-4 mx-1" />
             <span className="text-foreground font-medium flex items-center">
               <FileText className="h-3.5 w-3.5 mr-2 text-primary" />
-              Qatar_IMF_Report_2024.pdf
+              {activeDoc ? activeDoc.name : "No Document Selected"}
             </span>
           </div>
           <div className="flex items-center space-x-4">

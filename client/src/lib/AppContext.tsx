@@ -46,11 +46,12 @@ interface AppState {
 
 const AppContext = createContext<AppState | undefined>(undefined);
 
-// Mock Data
+// Mock Data derived from the provided qatar_test_doc.pdf
 const MOCK_RESPONSES: Record<string, string> = {
-  default: "I've analyzed the document. According to the Qatar 2024 Article IV Consultation, real GDP growth is projected to improve gradually to 2 percent in 2024–25, supported by public investment and the ongoing LNG expansion project.",
-  inflation: "Headline inflation in Qatar is expected to ease to 1 percent in 2024 and converge to around 2 percent over the medium term.",
-  risks: "Main downside risks stem from global headwinds, including a sharper-than-expected global growth slowdown, increased volatility in global financial conditions, and geopolitical tensions.",
+  default: "Based on the Qatar 2024 Article IV Consultation, real GDP growth is projected to improve gradually to 2 percent in 2024–25. This growth is supported by public investment, spillovers from the ongoing LNG expansion project, and strong tourism sectors.",
+  inflation: "Headline inflation is projected to ease to 1 percent in 2024 and converge to around 2 percent over the medium term, according to the report.",
+  risks: "The report indicates that risks to the outlook are broadly balanced. Downside risks mainly stem from global headwinds like sharper-than-expected growth slowdowns and geopolitical tensions. Domestically, the real estate sector poses a potential risk, though policy measures may mitigate this.",
+  fiscal: "The authorities remain committed to fiscal prudence. The report recommends adopting a medium-term fiscal anchor to ensure intergenerational equity and accelerating revenue diversification, specifically by introducing a value-added tax (VAT).",
 };
 
 const MOCK_CITATIONS: Citation[] = [
@@ -59,14 +60,21 @@ const MOCK_CITATIONS: Citation[] = [
     documentId: 'doc-1',
     pageNumber: 1,
     text: "Real GDP growth is projected to improve gradually to 2 percent in 2024–25 supported by public investment, spillovers from the ongoing LNG expansion project, and strong tourism.",
-    relevance: 0.95
+    relevance: 0.98
   },
   {
     id: 'cit-2',
     documentId: 'doc-1',
     pageNumber: 1,
     text: "Headline inflation will likely ease to 1 percent in 2024 and converge to around 2 percent over the medium term.",
-    relevance: 0.88
+    relevance: 0.92
+  },
+  {
+    id: 'cit-3',
+    documentId: 'doc-1',
+    pageNumber: 2,
+    text: "Risks to the outlook are broadly balanced. Main downside risks stem from the global headwinds...",
+    relevance: 0.89
   }
 ];
 
@@ -74,7 +82,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [documents, setDocuments] = useState<Document[]>([
     {
       id: 'doc-1',
-      name: 'qatar_test_doc_2025.pdf',
+      name: 'qatar_test_doc.pdf',
       type: 'pdf',
       size: '4.2 MB',
       status: 'ready',
@@ -87,7 +95,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     {
       id: 'msg-1',
       role: 'assistant',
-      content: "Hello. I am your Multi-Modal Document Intelligence Agent. I've pre-loaded the Qatar IMF Report for you. Ask me anything about the economic outlook, GDP projections, or risk factors.",
+      content: "I have successfully ingested 'qatar_test_doc.pdf'. I'm ready to answer questions about Qatar's economic outlook, fiscal policy, or the NDS3 strategy.",
       timestamp: new Date()
     }
   ]);
@@ -135,20 +143,31 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     // Simulate RAG latency
     setTimeout(() => {
       let responseText = MOCK_RESPONSES.default;
-      if (text.toLowerCase().includes('inflation')) responseText = MOCK_RESPONSES.inflation;
-      if (text.toLowerCase().includes('risk')) responseText = MOCK_RESPONSES.risks;
+      let citations = [MOCK_CITATIONS[0]];
+      
+      const lowerText = text.toLowerCase();
+      if (lowerText.includes('inflation') || lowerText.includes('price')) {
+        responseText = MOCK_RESPONSES.inflation;
+        citations = [MOCK_CITATIONS[1]];
+      } else if (lowerText.includes('risk') || lowerText.includes('downside')) {
+        responseText = MOCK_RESPONSES.risks;
+        citations = [MOCK_CITATIONS[2]];
+      } else if (lowerText.includes('fiscal') || lowerText.includes('tax') || lowerText.includes('vat')) {
+        responseText = MOCK_RESPONSES.fiscal;
+        citations = []; // Add a specific citation if we had one mapped
+      }
 
       const aiMsg: Message = {
         id: `msg-${Date.now() + 1}`,
         role: 'assistant',
         content: responseText,
         timestamp: new Date(),
-        citations: MOCK_CITATIONS
+        citations: citations
       };
 
       setMessages(prev => [...prev, aiMsg]);
       setIsProcessing(false);
-    }, 2000);
+    }, 1500);
   };
 
   const reset = () => {

@@ -1,8 +1,8 @@
 import React from 'react';
 import { useApp } from '@/lib/AppContext';
 import { cn } from '@/lib/utils';
-import { Search, ZoomIn, ZoomOut, Maximize2, Download, ChevronLeft, ChevronRight } from 'lucide-react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import { Search, ZoomIn, ZoomOut, Download, ChevronLeft, ChevronRight } from 'lucide-react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Cell } from 'recharts';
 
 const data = [
   { name: '2022', value: 4.8 },
@@ -63,6 +63,8 @@ export function DocumentViewer() {
 
           {/* Body Text with Highlight logic */}
           <div className="columns-2 gap-8 text-justify opacity-90 text-zinc-800">
+             <h3 className="font-bold mb-2 uppercase text-[9px] tracking-widest text-zinc-500">Executive Summary</h3>
+             
              <p className="mb-6 first-letter:text-3xl first-letter:font-bold first-letter:float-left first-letter:mr-2">
                <span className={cn("transition-all duration-300 rounded px-0.5", activeCitationId === 'cit-1' ? "bg-yellow-300/50 ring-2 ring-yellow-400 shadow-sm" : "")}>
                  Real GDP growth is projected to improve gradually to 2 percent in 2024–25 supported by public investment, spillovers from the ongoing LNG expansion project, and strong tourism.
@@ -97,8 +99,17 @@ export function DocumentViewer() {
                 <div className="text-[7px] text-center text-zinc-400 mt-2">Source: IMF Staff Estimates</div>
              </div>
 
+             <h3 className="font-bold mb-2 uppercase text-[9px] tracking-widest text-zinc-500">Risks & Policies</h3>
+
              <p className="mb-6">
-               Banks are well-capitalized, liquid, and profitable, with the capital adequacy ratio of close to 20 percent and return on equity of 14½ percent.
+               <span className={cn("transition-all duration-300 rounded px-0.5", activeCitationId === 'cit-3' ? "bg-yellow-300/50 ring-2 ring-yellow-400 shadow-sm" : "")}>
+                 Risks to the outlook are broadly balanced. Main downside risks stem from the global headwinds, including a sharper-than-expected global growth slowdown.
+               </span>
+               {' '}Domestic downside risk stems mainly from further weaknesses in the real estate sector, although strong tourism and policy measures introduced in 2023 could mitigate the risk.
+             </p>
+             
+             <p className="mb-6">
+               Directors commended the authorities’ commitment to continued fiscal prudence and called for accelerating fiscal reforms. They recommended adopting a medium-term fiscal anchor to help ensure intergenerational equity, and reiterated the need to accelerate revenue diversification.
              </p>
              
              <p className="mb-6">
